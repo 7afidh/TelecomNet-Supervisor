@@ -1,0 +1,458 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>TelecomNet-Supervisor | Network Operations</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<!-- ================= PAGE DE CONNEXION ================= -->
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+
+    <div class="login-brand">
+      <div class="brand-mark">TN</div>
+      <div>
+        <strong>TelecomNet</strong>
+        <span>SUPERVISOR</span>
+      </div>
+    </div>
+
+    <div class="login-heading">
+      <h1>Bienvenue</h1>
+      <p>Connectez-vous à votre espace de supervision réseau.</p>
+    </div>
+
+    <form id="loginForm">
+
+      <label for="loginUsername">Nom d'utilisateur</label>
+      <input
+        id="loginUsername"
+        name="username"
+        type="text"
+        placeholder="Votre identifiant"
+        autocomplete="username"
+        required
+      >
+
+      <label for="loginPassword">Mot de passe</label>
+
+      <div class="password-field">
+        <input
+          id="loginPassword"
+          name="password"
+          type="password"
+          placeholder="Votre mot de passe"
+          autocomplete="current-password"
+          required
+        >
+        <button type="button" id="togglePassword">Afficher</button>
+      </div>
+
+      <div class="login-error" id="loginError" role="alert"></div>
+
+      <button class="primary-btn login-btn" type="submit" id="loginButton">
+        Se connecter
+      </button>
+
+    </form>
+
+    <p class="login-footer">
+      Plateforme de supervision · Comores Télécom
+    </p>
+
+  </div>
+</div>
+
+
+<!-- ================= APPLICATION ================= -->
+
+<div class="app-shell">
+
+  <!-- BARRE LATÉRALE -->
+
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-mark">TN</div>
+      <div>
+        <strong>TelecomNet</strong>
+        <span>SUPERVISOR</span>
+      </div>
+    </div>
+
+    <div class="side-label">ESPACE DE TRAVAIL</div>
+
+    <nav>
+
+      <a class="nav-link active" href="#overview">
+        <span>▦</span> Vue générale
+      </a>
+
+      <a class="nav-link" href="#equipment">
+        <span>▤</span> Équipements
+      </a>
+
+      <a class="nav-link" href="#incidents">
+        <span>⚑</span> Incidents
+      </a>
+
+      <a class="nav-link" href="#performance">
+        <span>⌁</span> Performances
+      </a>
+
+      <a class="nav-link admin-only" href="#users" id="usersNavLink">
+        <span>♙</span> Utilisateurs
+      </a>
+      <a class="nav-link admin-only" href="#auditLogs" id="auditNavLink">
+         <span>▤</span> Journal d'audit
+      </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+      <div class="connection">
+        <i></i>
+        <div>
+          <b>Backend connecté</b>
+          <small>API locale opérationnelle</small>
+        </div>
+      </div>
+
+      <div class="profile">
+
+        <div class="avatar" id="userAvatar">AD</div>
+
+        <div class="profile-info">
+          <b id="currentUsername">Administrateur</b>
+          <small id="currentRole">Administrateur</small>
+        </div>
+
+      </div>
+
+      <button class="logout-btn" id="logoutButton" type="button">
+        ↪ Déconnexion
+      </button>
+
+    </div>
+
+  </aside>
+
+
+  <!-- CONTENU PRINCIPAL -->
+
+  <main class="main-content">
+
+    <header class="topbar">
+
+      <div>
+        <div class="eyebrow">
+          CENTRE DE SUPERVISION / COMORES
+        </div>
+        <h1>Vue générale</h1>
+      </div>
+
+      <div class="top-actions">
+        <span class="live-pill">
+          <i></i> SYSTÈME ACTIF
+        </span>
+
+        <span id="clock" class="clock">--:--:--</span>
+      </div>
+
+    </header>
+
+
+    <!-- BIENVENUE -->
+
+    <section class="welcome-row">
+
+      <h2>
+        Bonjour, <span id="welcomeUsername">Administrateur</span> ✦
+      </h2>
+
+      <div class="demo-tag">
+        DONNÉES DE DÉMONSTRATION
+      </div>
+
+    </section>
+
+
+    <!-- INDICATEURS -->
+
+    <section class="kpi-grid" id="overview">
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span>Équipements enregistrés</span>
+          <span class="kpi-icon purple">▤</span>
+        </div>
+        <div class="kpi-value" id="totalEquipment">--</div>
+        <div class="kpi-foot">Inventaire réseau</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span>Équipements en ligne</span>
+          <span class="kpi-icon green">✓</span>
+        </div>
+        <div class="kpi-value" id="onlineEquipment">--</div>
+        <div class="kpi-foot">
+          <span class="dot green-dot"></span> Disponibles
+        </div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span>Alertes / avertissements</span>
+          <span class="kpi-icon amber">!</span>
+        </div>
+        <div class="kpi-value" id="warningEquipment">--</div>
+        <div class="kpi-foot">À examiner</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span>Équipements hors ligne</span>
+          <span class="kpi-icon red">×</span>
+        </div>
+        <div class="kpi-value" id="offlineEquipment">--</div>
+        <div class="kpi-foot">Indisponibilités détectées</div>
+      </article>
+
+    </section>
+
+
+    <!-- PERFORMANCES -->
+
+    <section class="content-grid" id="performance">
+
+      <article class="panel traffic-panel">
+
+        <div class="panel-heading">
+          <div>
+            <h3>Activité réseau</h3>
+            <p>Indice de trafic simulé · dernières périodes</p>
+          </div>
+
+          <span class="period">12 POINTS</span>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="trafficChart"></canvas>
+        </div>
+
+      </article>
+
+
+      <article class="panel status-panel">
+
+        <div class="panel-heading">
+          <div>
+            <h3>État de l'infrastructure</h3>
+            <p>Répartition des équipements</p>
+          </div>
+        </div>
+
+        <div class="chart-wrap doughnut-wrap">
+          <canvas id="statusChart"></canvas>
+        </div>
+
+        <div class="legend">
+
+          <span>
+            <i class="green-bg"></i>
+            En ligne <b id="legendOnline">0</b>
+          </span>
+
+          <span>
+            <i class="amber-bg"></i>
+            Avertissement <b id="legendWarning">0</b>
+          </span>
+
+          <span>
+            <i class="red-bg"></i>
+            Hors ligne <b id="legendOffline">0</b>
+          </span>
+
+        </div>
+
+      </article>
+
+    </section>
+
+
+    <!-- ÉQUIPEMENTS -->
+
+    <section class="panel equipment-panel" id="equipment">
+
+      <div class="panel-heading equipment-heading">
+
+        <div>
+          <h3>Équipements réseau</h3>
+          <p>Inventaire des équipements suivis par la plateforme</p>
+        </div>
+
+        <button class="primary-btn" id="openModal">
+          ＋ Ajouter un équipement
+        </button>
+
+      </div>
+
+      <div class="table-scroll">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>NOM</th>
+              <th>ADRESSE IP</th>
+              <th>TYPE</th>
+              <th>LOCALISATION</th>
+              <th>ÉTAT</th>
+            </tr>
+          </thead>
+
+          <tbody id="equipmentRows">
+
+            <tr>
+              <td colspan="5" class="empty">
+                Chargement des équipements...
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+
+    <!-- GESTION DES UTILISATEURS -->
+
+    <section class="panel users-panel" id="users" style="display: none;">
+
+      <div class="panel-heading equipment-heading">
+
+        <div>
+          <h3>Gestion des utilisateurs</h3>
+          <p>Administration des comptes et des autorisations</p>
+        </div>
+
+        <button class="primary-btn" id="openUserModal">
+          ＋ Ajouter un utilisateur
+        </button>
+
+      </div>
+
+      <div class="table-scroll">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>NOM D'UTILISATEUR</th>
+              <th>RÔLE</th>
+              <th>DATE DE CRÉATION</th>
+              <th>STATUT</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+
+          <tbody id="userRows">
+
+            <tr>
+              <td colspan="5" class="empty">
+                Chargement des utilisateurs...
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+       
+ <!-- JOURNAL D'AUDIT -->
+   
+    <section class="panel users-panel" id="auditLogs" style="display: none;">
+
+      <div class="panel-heading equipment-heading">
+
+        <div>
+          <h3>Journal d'audit</h3>
+          <p>Historique des opérations effectuées sur la plateforme</p>
+        </div>
+
+        <div class="audit-actions">
+          <button class="primary-btn" id="refreshAuditLogs" type="button">
+            ↻ Actualiser
+          </button>
+
+          <button class="primary-btn" id="exportAuditLogs" type="button">
+            ↓ Exporter en CSV
+          </button>
+        </div>
+
+      </div>
+
+      <!-- FILTRES DU JOURNAL D'AUDIT (maintenant bien à l'intérieur de la section) -->
+      <div class="audit-filters">
+        <input
+          type="text"
+          id="auditSearch"
+          placeholder="Rechercher une opération..."
+        >
+
+        <select id="auditUserFilter">
+          <option value="">Tous les utilisateurs</option>
+        </select>
+
+        <select id="auditActionFilter">
+          <option value="">Toutes les actions</option>
+        </select>
+
+        <button
+          type="button"
+          class="primary-btn"
+          id="resetAuditFilters"
+        >
+          Réinitialiser
+        </button>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>UTILISATEUR</th>
+              <th>ACTION</th>
+              <th>DÉTAILS</th>
+              <th>DATE ET HEURE</th>
+            </tr>
+          </thead>
+          <tbody id="auditLogRows">
+            <tr>
+              <td colspan="4" class="empty">Chargement du journal d'audit...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>  
